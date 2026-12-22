@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, withBase } from '../config';
+
+const title = 'Условия подписки — документ готовится';
+const description =
+  'Условия подписки сервиса ежедневных Telegram-дайджестов: стоимость, период, автопродление и отмена. Полная редакция документа готовится.';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/terms/" noindex>
+  <Header />
+  <main id="main" class="doc">
+    <div class="container">
+      <div class="doc__inner">
+        <h1 class="doc__title">Условия подписки</h1>
+
+        <div class="doc__banner">
+          Полная редакция условий (публичная оферта) ещё готовится. Ниже — краткое описание того,
+          как сейчас работает подписка в боте. Оно не заменяет юридический документ.
+        </div>
+
+        <h2>Стоимость и период</h2>
+        <p>
+          Подписка стоит {SITE.priceRub} ₽ и действует {SITE.periodDays} дней. Пробного периода и
+          бесплатного тарифа нет.
+        </p>
+
+        <h2>Оплата и продление</h2>
+        <ul>
+          <li>Баланс пополняется в боте через ЮKassa на 100, 300, 500 или 1000 ₽.</li>
+          <li>При оформлении подписки {SITE.priceRub} ₽ списываются с баланса.</li>
+          <li>В конце периода подписка продлевается автоматически, если на балансе достаточно денег.</li>
+          <li>Если денег не хватает, бот напоминает за 3 дня, а в дату продления приостанавливает подписку до пополнения.</li>
+        </ul>
+
+        <h2>Отмена</h2>
+        <p>
+          Отменить автопродление можно кнопкой «Отменить подписку» или командой{' '}
+          <code>/unsubscribe</code>. Доступ к боту сохраняется до конца уже оплаченного периода.
+        </p>
+
+        <h2>Каналы и ограничения</h2>
+        <ul>
+          <li>Добавлять можно только публичные Telegram-каналы.</li>
+          <li>Один подписчик может добавить до {SITE.channelsPerUser} своих каналов.</li>
+          <li>Общий лимит сервиса — {SITE.totalChannels} разных каналов.</li>
+          <li>Дайджест приходит раз в день, в {SITE.scheduleTime} {SITE.scheduleTimezone}.</li>
+        </ul>
+
+        <h2>Связь</h2>
+        <p>
+          Вопросы по подписке — через Telegram-бота{' '}
+          <a class="text-link" href={SITE.botUrl} target="_blank" rel="noopener">@{SITE.botUsername}</a>.
+          Реквизиты владельца сервиса нужно добавить в полную редакцию документа.
+        </p>
+
+        <a class="text-link doc__back" href={withBase('/')}>← Вернуться на главную</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

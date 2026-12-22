@@ -1,0 +1,154 @@
+---
+import '@fontsource-variable/manrope/index.css';
+import '@fontsource-variable/golos-text/index.css';
+import manropeCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import golosCyrillic from '@fontsource-variable/golos-text/files/golos-text-cyrillic-wght-normal.woff2?url';
+import golosLatin from '@fontsource-variable/golos-text/files/golos-text-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import { SITE, withBase } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '/',
+  ogImage = withBase('/og-image.png'),
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://example.com');
+const canonical = new URL(withBase(canonicalPath), site).href;
+const ogImageUrl = new URL(ogImage, site).href;
+const jsonLdList = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Персональный Telegram-дайджест: не читай всё — знай главное" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/icon-512.png')} />
+
+    <link rel="preload" href={manropeCyrillic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={golosCyrillic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={golosLatin} as="font" type="font/woff2" crossorigin />
+
+    {
+      jsonLdList.map((item) => (
+        <script type="application/ld+json" set:html={JSON.stringify(item)} />
+      ))
+    }
+
+    {
+      SITE.metrikaId > 0 && (
+        <script is:inline define:vars={{ ymId: SITE.metrikaId }}>
+          (function (m, e, t, r, i, k, a) {
+            m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+            m[i].l = 1 * new Date();
+            for (var j = 0; j < document.scripts.length; j++) {
+              if (document.scripts[j].src === r) { return; }
+            }
+            k = e.createElement(t);
+            a = e.getElementsByTagName(t)[0];
+            k.async = 1;
+            k.src = r;
+            a.parentNode.insertBefore(k, a);
+          })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+          window.ym(ymId, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержанию</a>
+    <slot />
+
+    <script is:inline define:vars={{ metrikaId: SITE.metrikaId }}>
+      window.dataLayer = window.dataLayer || [];
+      window.trackDigestEvent = function (name, params) {
+        var payload = Object.assign({ event: name }, params || {});
+        window.dataLayer.push(payload);
+        if (metrikaId > 0 && typeof window.ym === 'function') {
+          window.ym(metrikaId, 'reachGoal', name, params || {});
+        }
+      };
+
+      document.addEventListener('click', function (event) {
+        var target = event.target;
+        var link = target && target.closest ? target.closest('[data-bot-link]') : null;
+        if (!link) return;
+        var placement = link.getAttribute('data-placement') || 'unknown';
+        if (placement === 'hero') window.trackDigestEvent('cta_hero_click');
+        if (placement === 'final') window.trackDigestEvent('cta_final_click');
+        window.trackDigestEvent('telegram_redirect', { placement: placement });
+      });
+
+      document.querySelectorAll('details[data-faq]').forEach(function (item) {
+        item.addEventListener('toggle', function () {
+          if (item.open) {
+            window.trackDigestEvent('faq_open', {
+              question: item.getAttribute('data-question') || '',
+            });
+          }
+        });
+      });
+
+      var pricing = document.querySelector('[data-pricing-view]');
+      if (pricing) {
+        if ('IntersectionObserver' in window) {
+          var pricingSeen = false;
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting && !pricingSeen) {
+                  pricingSeen = true;
+                  window.trackDigestEvent('pricing_view');
+                  observer.disconnect();
+                }
+              });
+            },
+            { threshold: 0.35 }
+          );
+          observer.observe(pricing);
+        } else {
+          window.trackDigestEvent('pricing_view');
+        }
+      }
+    </script>
+  </body>
+</html>

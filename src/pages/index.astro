@@ -1,0 +1,617 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FeatureIcon from '../components/FeatureIcon.astro';
+import shotMenu from '../assets/screenshots/2026-12-22_17-48-26.png';
+import shotTopup from '../assets/screenshots/2026-12-22_17-48-46.png';
+import { FAQ_ITEMS } from '../data/faq';
+import { BOT_START_URL, SITE, withBase } from '../config';
+
+const title = 'Дайджест новостей из Telegram — персональная сводка';
+const description =
+  'Получайте персональный дайджест из выбранных Telegram-каналов. Краткие пересказы публикаций и ежедневная сводка в одном Telegram-боте.';
+
+const site = Astro.site ?? new URL('https://example.com');
+const homeUrl = new URL(withBase('/'), site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: homeUrl,
+    logo: new URL(withBase('/icon-512.png'), site).href,
+    description,
+    sameAs: [SITE.botUrl],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: homeUrl,
+    inLanguage: 'ru',
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+];
+
+const features = [
+  {
+    icon: 'channels',
+    title: 'Свои каналы',
+    text: 'Выбирайте интересующие публичные каналы по @имени или ссылке t.me — до 10 каналов на подписчика.',
+  },
+  {
+    icon: 'selection',
+    title: 'Персональная подборка',
+    text: 'В дайджест попадает информация только из выбранных вами каналов.',
+  },
+  {
+    icon: 'daily',
+    title: 'Ежедневная выжимка',
+    text: 'Один дайджест в день вместо постоянного чтения публикаций.',
+  },
+  {
+    icon: 'summary',
+    title: 'Краткое содержание',
+    text: 'Быстро знакомитесь с основными тезисами публикаций за сутки.',
+  },
+  {
+    icon: 'links',
+    title: 'Ссылки на оригиналы',
+    text: 'При необходимости переходите к исходной публикации: ссылка есть в пересказе, когда она доступна.',
+  },
+] as const;
+
+const audience = [
+  {
+    name: 'Предпринимателям',
+    text: 'Следить за рынком, конкурентами и отраслевыми новостями.',
+  },
+  {
+    name: 'IT-специалистам',
+    text: 'Быть в курсе технологий, инструментов и профессиональных публикаций.',
+  },
+  {
+    name: 'Маркетологам и создателям контента',
+    text: 'Отслеживать тренды, кейсы и новые идеи.',
+  },
+  {
+    name: 'Всем, кто много читает Telegram',
+    text: 'Получать интересующую информацию, тратя меньше времени на просмотр каналов.',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <Header />
+
+  <main id="main">
+    <!-- Первый экран -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1 class="hero__h1" id="hero-title">
+            <span class="hero__kicker">Персональный дайджест новостей из Telegram-каналов</span>
+            <span class="hero__slogan">Не читай всё.<br />Знай <em>главное.</em></span>
+          </h1>
+
+          <p class="hero__lead">
+            Получай ежедневную выжимку из Telegram-каналов, которые выбираешь сам.
+          </p>
+          <p class="hero__text">
+            Не нужно открывать десятки каналов и пролистывать сотни сообщений. Получай краткое
+            содержание интересующих тебя публикаций в личном чате с ботом.
+          </p>
+
+          <div class="hero__actions">
+            <a
+              class="btn btn--lg"
+              href={BOT_START_URL}
+              data-bot-link
+              data-placement="hero"
+              target="_blank"
+              rel="noopener"
+            >
+              Начать получать дайджест
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </a>
+            <p class="cta-note">Настрой свои источники и получай персональную сводку в Telegram.</p>
+          </div>
+
+          <ul class="hero__facts" aria-label="Коротко о сервисе">
+            <li>Раз в день, в {SITE.scheduleTime} {SITE.scheduleTimezone}</li>
+            <li>До {SITE.channelsPerUser} своих каналов</li>
+            <li>{SITE.priceRub} ₽ за {SITE.periodDays} дней</li>
+          </ul>
+        </div>
+
+        <div class="hero__visual">
+          <div class="window">
+            <div class="window__bar" aria-hidden="true">
+              <span class="window__dot"></span>
+              <span class="window__dot"></span>
+              <span class="window__dot"></span>
+              <span class="window__title">Telegram · @{SITE.botUsername}</span>
+            </div>
+            <div class="window__body">
+              <Image
+                src={shotMenu}
+                alt="Реальный экран бота в Telegram: баланс, тариф 299 ₽ за 30 дней, активная подписка и список каналов — 1 из 10."
+                widths={[480, 760, 1120]}
+                sizes="(min-width: 960px) 560px, calc(100vw - 40px)"
+                quality={82}
+                priority
+              />
+            </div>
+          </div>
+          <p class="hero__caption">
+            Реальный экран бота: подписка, баланс и список каналов. На скриншоте — тестовый аккаунт.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Проблема -->
+    <section class="section section--soft" id="problem" aria-labelledby="problem-title">
+      <div class="container">
+        <p class="section-index problem__index">01 · Проблема</p>
+        <div class="problem__grid">
+          <h2 class="problem__title" id="problem-title">
+            Ты подписан на десятки Telegram-каналов. Но <mark>сколько из них действительно успеваешь читать?</mark>
+          </h2>
+          <div class="problem__body">
+            <p>
+              Каждый день появляются новые публикации, новости, аналитика и полезные материалы.
+              Важная информация теряется в потоке сообщений, приходится переключаться между
+              каналами, а на чтение Telegram уходит больше времени, чем хотелось бы.
+            </p>
+            <p class="problem__turn">Есть способ получать главное, не читая всё подряд.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Как это работает -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">02 · Как это работает</p>
+          <h2 class="section-title" id="how-title">Три шага до ежедневной выжимки</h2>
+          <p class="lead">
+            Бот собирает публикации из выбранных каналов, сокращает их с помощью ИИ и присылает
+            готовый дайджест в Telegram.
+          </p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step__top" aria-hidden="true">
+              <span class="step__num">01</span>
+              <span class="step__line"></span>
+            </div>
+            <h3>Выбираете каналы</h3>
+            <p>
+              Добавляете интересующие публичные Telegram-каналы по @имени или ссылке t.me и
+              формируете собственную подборку источников.
+            </p>
+          </article>
+
+          <article class="step">
+            <div class="step__top" aria-hidden="true">
+              <span class="step__num">02</span>
+              <span class="step__line"></span>
+            </div>
+            <h3>Бот собирает главное</h3>
+            <p>
+              Доступные публикации за сутки обрабатываются и превращаются в короткую выжимку с
+              основными тезисами.
+            </p>
+          </article>
+
+          <article class="step">
+            <div class="step__top" aria-hidden="true">
+              <span class="step__num">03</span>
+              <span class="step__line"></span>
+            </div>
+            <h3>Получаете дайджест</h3>
+            <p>
+              Раз в день, в {SITE.scheduleTime} {SITE.scheduleTimezone}, получаете утренний дайджест
+              в личном чате с ботом.
+            </p>
+          </article>
+        </div>
+
+        <p class="how__note">
+          <strong>Важно:</strong> бот работает с публичными каналами. Закрытые каналы, группы, чаты и
+          личные аккаунты добавить нельзя. У одного подписчика может быть до {SITE.channelsPerUser}{' '}
+          своих каналов, общий лимит сервиса — {SITE.totalChannels} разных каналов.
+        </p>
+      </div>
+    </section>
+
+    <!-- Пример результата -->
+    <section class="section section--soft" id="example" aria-labelledby="example-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">03 · Пример результата</p>
+          <h2 class="section-title" id="example-title">Вместо сотни сообщений — одна удобная сводка.</h2>
+          <p class="lead">
+            Каждая публикация превращается в короткое содержание с возможностью перейти к оригиналу.
+          </p>
+        </div>
+
+        <div class="example__grid">
+          <div>
+            <div class="digest" aria-label="Пример дайджеста">
+              <div class="digest__top">
+                <span class="digest__label">Пример дайджеста</span>
+                <span class="digest__date">22 декабря 2026</span>
+              </div>
+              <p class="digest__intro">
+                Сводка за сутки по двум каналам. В боте каждый канал приходит отдельным сообщением.
+              </p>
+
+              <div class="channel">
+                <div class="channel__head">
+                  <span class="channel__avatar" aria-hidden="true">Г</span>
+                  <a class="channel__name" href="https://t.me/glavhack" target="_blank" rel="noopener">ГлавХак</a>
+                  <span class="channel__handle">@glavhack</span>
+                  <span class="channel__date">22.12.2026</span>
+                </div>
+
+                <article class="post">
+                  <h3 class="post__title">Anthropic представила язык программирования Rattle</h3>
+                  <p class="post__text">
+                    Синтаксис и систему типов взяли у Rust, добавили математическую проверку
+                    корректности кода. Компилятор написан на самом Rattle.
+                  </p>
+                  <a class="post__link" href="https://t.me/glavhack/2376" target="_blank" rel="noopener">
+                    Открыть публикацию <span aria-hidden="true">→</span>
+                  </a>
+                </article>
+
+                <article class="post">
+                  <h3 class="post__title">Spotify разрешил загружать свои треки в облако</h3>
+                  <p class="post__text">
+                    Треки можно слушать с любого устройства и делиться доступом с 10 людьми. На
+                    бесплатном тарифе — до 10 часов аудио, с подпиской — до 100.
+                  </p>
+                  <a class="post__link" href="https://t.me/glavhack/2373" target="_blank" rel="noopener">
+                    Открыть публикацию <span aria-hidden="true">→</span>
+                  </a>
+                </article>
+              </div>
+
+              <div class="channel">
+                <div class="channel__head">
+                  <span class="channel__avatar channel__avatar--blue" aria-hidden="true">Н</span>
+                  <a class="channel__name" href="https://t.me/moscowmap" target="_blank" rel="noopener">Новости Москвы</a>
+                  <span class="channel__handle">@moscowmap</span>
+                  <span class="channel__date">22.12.2026</span>
+                </div>
+
+                <article class="post">
+                  <h3 class="post__title">В метро запустили поезд «Здоровое долголетие»</h3>
+                  <p class="post__text">
+                    Состав курсирует на Большой кольцевой линии. Вагоны посвящены питанию, спорту,
+                    прогулкам, культурному отдыху и профилактике болезней. Поезд будет ходить полгода.
+                  </p>
+                  <a class="post__link" href="https://t.me/moscowmap/80565" target="_blank" rel="noopener">
+                    Открыть публикацию <span aria-hidden="true">→</span>
+                  </a>
+                </article>
+
+                <p class="digest__also">
+                  <strong>Также в канале:</strong> чихуахуа стали самой популярной породой собак в
+                  России в 2026 году.
+                  <a class="text-link" href="https://t.me/moscowmap/80571" target="_blank" rel="noopener">
+                    Открыть публикацию →
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <p class="digest__disclaimer">
+              Это макет, а не сохранённое сообщение бота. Мы взяли реальные публикации каналов
+              @glavhack и @moscowmap от 22 декабря 2026 года и вручную собрали их по формату
+              дайджеста. В боте пересказы генерирует ИИ, а каждый канал приходит отдельным сообщением.
+            </p>
+          </div>
+
+          <aside class="example__aside" aria-label="Что входит в дайджест">
+            <h3>Из чего состоит выжимка</h3>
+            <ol class="anatomy">
+              <li>
+                <span class="anatomy__num">01</span>
+                <span>
+                  <span class="anatomy__name">Канал</span>
+                  <span class="anatomy__text">Название и @имя источника, чтобы сразу понять, откуда публикация.</span>
+                </span>
+              </li>
+              <li>
+                <span class="anatomy__num">02</span>
+                <span>
+                  <span class="anatomy__name">Суть</span>
+                  <span class="anatomy__text">Одно-два предложения вместо длинного поста: главные факты и цифры.</span>
+                </span>
+              </li>
+              <li>
+                <span class="anatomy__num">03</span>
+                <span>
+                  <span class="anatomy__name">Оригинал</span>
+                  <span class="anatomy__text">Ссылка на исходную публикацию, чтобы проверить детали.</span>
+                </span>
+              </li>
+              <li>
+                <span class="anatomy__num">04</span>
+                <span>
+                  <span class="anatomy__name">Дата</span>
+                  <span class="anatomy__text">День выпуска, чтобы понимать, насколько свежие новости.</span>
+                </span>
+              </li>
+            </ol>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Возможности -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">04 · Возможности</p>
+          <h2 class="section-title" id="features-title">Что умеет бот</h2>
+          <p class="lead">
+            Только то, что уже работает: выбранные каналы, ежедневная выжимка и ссылки на
+            первоисточники.
+          </p>
+        </div>
+
+        <div class="features__grid">
+          {
+            features.map((feature) => (
+              <article class="feature">
+                <span class="feature__icon">
+                  <FeatureIcon name={feature.icon} />
+                </span>
+                <div>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.text}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Для кого -->
+    <section class="section section--dark" id="audience" aria-labelledby="audience-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">05 · Для кого</p>
+          <h2 class="section-title" id="audience-title">Кому пригодится дайджест</h2>
+          <p class="lead">
+            Если вы подписаны на несколько Telegram-каналов и не успеваете читать всё подряд —
+            это для вас.
+          </p>
+        </div>
+
+        <div class="audience__grid">
+          {
+            audience.map((item, index) => (
+              <article class="audience__item">
+                <span class="audience__num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3>{item.name}</h3>
+                  <p>{item.text}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Тарифы -->
+    <section class="section" id="pricing" aria-labelledby="pricing-title" data-pricing-view>
+      <div class="container">
+        <div class="section-head section-head--single">
+          <p class="section-index">06 · Тарифы</p>
+          <h2 class="section-title" id="pricing-title">Выбирай удобный формат подписки</h2>
+          <p class="lead">
+            Сейчас в сервисе один тариф. Все условия — ниже, без скрытых платежей.
+          </p>
+        </div>
+
+        <div class="pricing__grid">
+          <div class="plan">
+            <div class="plan__head">
+              <span class="plan__name">Подписка на {SITE.periodDays} дней</span>
+            </div>
+
+            <div class="plan__price">
+              <span class="plan__amount">{SITE.priceRub} ₽</span>
+              <span class="plan__period">за {SITE.periodDays} дней</span>
+            </div>
+            <p class="plan__desc">
+              Доступ к сервису на месяц. Пробного периода и бесплатного тарифа нет.
+            </p>
+
+            <ul class="plan__list">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7"></path>
+                </svg>
+                <span>Дайджест раз в день, в {SITE.scheduleTime} {SITE.scheduleTimezone}</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7"></path>
+                </svg>
+                <span>До {SITE.channelsPerUser} своих публичных каналов; общий лимит сервиса — {SITE.totalChannels} разных каналов</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7"></path>
+                </svg>
+                <span>Краткие пересказы публикаций и ссылки на оригиналы, когда они доступны</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7"></path>
+                </svg>
+                <span>Автопродление с баланса; напоминание за 3 дня, если денег не хватает</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7"></path>
+                </svg>
+                <span>Отмена в любой момент — доступ сохраняется до конца оплаченного периода</span>
+              </li>
+            </ul>
+
+            <div class="plan__cta">
+              <a
+                class="btn btn--wide"
+                href={BOT_START_URL}
+                data-bot-link
+                data-placement="pricing"
+                target="_blank"
+                rel="noopener"
+              >
+                Оформить подписку в боте
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </a>
+              <p class="cta-note">Пополнение баланса — через ЮKassa.</p>
+            </div>
+          </div>
+
+          <div class="pricing__side">
+            <h3>Как устроена оплата</h3>
+            <ol class="pay-steps">
+              <li>
+                <strong>Пополните баланс в боте.</strong> Оплата проходит через ЮKassa; суммы
+                пополнения — 100, 300, 500 или 1000 ₽.
+              </li>
+              <li>
+                <strong>Оформите подписку за {SITE.priceRub} ₽.</strong> Она действует{' '}
+                {SITE.periodDays} дней, а затем продлевается автоматически, если на балансе хватает
+                денег.
+              </li>
+              <li>
+                <strong>Следите за балансом.</strong> Если до продления не хватает суммы, бот
+                напомнит за 3 дня. Без денег подписка приостановится, и дайджест перестанет
+                приходить до пополнения.
+              </li>
+            </ol>
+            <p class="pricing__cancel">
+              Отменить автопродление можно в любой момент: кнопкой «Отменить подписку» или командой{' '}
+              <code>/unsubscribe</code>. Доступ сохранится до конца оплаченного периода.
+            </p>
+
+            <div class="pricing__shot">
+              <div class="window">
+                <div class="window__bar" aria-hidden="true">
+                  <span class="window__dot"></span>
+                  <span class="window__dot"></span>
+                  <span class="window__dot"></span>
+                  <span class="window__title">Telegram · @{SITE.botUsername}</span>
+                </div>
+                <div class="window__body">
+                  <Image
+                    src={shotTopup}
+                    alt="Реальный экран бота: пополнение баланса, кнопки 100, 300, 500 и 1000 ₽."
+                    widths={[480, 760, 1120]}
+                    sizes="(min-width: 960px) 560px, calc(100vw - 40px)"
+                    quality={82}
+                  />
+                </div>
+              </div>
+              <p class="hero__caption">
+                Реальный экран бота: пополнение баланса. На скриншоте — тестовый аккаунт.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head section-head--single">
+          <p class="section-index">07 · Вопросы и ответы</p>
+          <h2 class="section-title" id="faq-title">Что важно знать перед стартом</h2>
+        </div>
+
+        <div class="faq__list">
+          {
+            FAQ_ITEMS.map((item) => (
+              <details class="faq__item" data-faq data-question={item.question}>
+                <summary>
+                  <span>{item.question}</span>
+                  <span class="faq__plus" aria-hidden="true" />
+                </summary>
+                <div class="faq__answer">
+                  <p>{item.answer}</p>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Финальный призыв -->
+    <section class="final" id="start" aria-labelledby="final-title">
+      <div class="container">
+        <div class="final__inner">
+          <p class="section-index">08 · Начать</p>
+          <h2 class="final__title" id="final-title">Освободи время от бесконечного чтения.</h2>
+          <p class="final__text">
+            Выбирай интересующие каналы и получай главное в одном ежедневном дайджесте.
+          </p>
+          <div class="final__actions">
+            <a
+              class="btn btn--lg btn--light"
+              href={BOT_START_URL}
+              data-bot-link
+              data-placement="final"
+              target="_blank"
+              rel="noopener"
+            >
+              Запустить Telegram-бота
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </a>
+            <p class="final__note">Твой информационный поток — под твоим контролем.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

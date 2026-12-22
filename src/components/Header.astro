@@ -1,0 +1,35 @@
+---
+import { BOT_START_URL, SITE, withBase } from '../config';
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href={withBase('/')} aria-label={`${SITE.name} — на главную`}>
+      <span class="brand__mark" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+      <span>{SITE.name}</span>
+      <span class="brand__sub">Telegram-дайджест</span>
+    </a>
+
+    <nav class="nav" aria-label="Основная навигация">
+      <a href={withBase('/#how')}>Как это работает</a>
+      <a href={withBase('/#example')}>Пример</a>
+      <a href={withBase('/#pricing')}>Тарифы</a>
+      <a href={withBase('/#faq')}>Вопросы</a>
+    </nav>
+
+    <a
+      class="header-cta"
+      href={BOT_START_URL}
+      data-bot-link
+      data-placement="header"
+      target="_blank"
+      rel="noopener"
+    >
+      Открыть бота
+    </a>
+  </div>
+</header>

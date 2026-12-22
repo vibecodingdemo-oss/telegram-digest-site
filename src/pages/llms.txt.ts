@@ -1,0 +1,33 @@
+import type { APIRoute } from 'astro';
+import { SITE, withBase } from '../config';
+
+export const GET: APIRoute = ({ site }) => {
+  const base = site ?? new URL('https://example.com');
+  const home = new URL(withBase('/'), base).href;
+  const terms = new URL(withBase('/terms/'), base).href;
+  const bot = SITE.botUrl;
+
+  const body = `# ${SITE.name}
+
+> Персональный Telegram-дайджест: бот раз в день присылает краткую выжимку из публичных Telegram-каналов, которые пользователь выбрал сам.
+
+## Ключевые факты
+
+- Формат: Telegram-бот @${SITE.botUsername} (${bot}).
+- Подписка: ${SITE.priceRub} ₽ за ${SITE.periodDays} дней. Пробного периода и бесплатного тарифа нет.
+- Каналы: до ${SITE.channelsPerUser} своих публичных каналов; общий лимит сервиса — ${SITE.totalChannels} разных каналов. Закрытые каналы, группы и чаты не поддерживаются.
+- Доставка: раз в день, в ${SITE.scheduleTime} ${SITE.scheduleTimezone}.
+- Что в дайджесте: краткие пересказы публикаций за сутки и ссылки на оригиналы, когда они доступны. Текст пересказов генерирует ИИ.
+- Оплата: баланс пополняется через ЮKassa на 100, 300, 500 или 1000 ₽; подписка продлевается автоматически с баланса.
+- Отмена: команда /unsubscribe или кнопка в меню; доступ сохраняется до конца оплаченного периода.
+
+## Страницы
+
+- [Главная](${home}): что делает сервис, пример дайджеста, тарифы и ответы на вопросы.
+- [Условия подписки](${terms}): краткое описание оплаты, продления и отмены (полная редакция документа готовится).
+`;
+
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, withBase } from '../config';
+
+const title = 'Политика конфиденциальности — документ готовится';
+const description =
+  'Политика конфиденциальности сервиса ежедневных Telegram-дайджестов. Полная редакция документа готовится к публикации.';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/privacy/" noindex>
+  <Header />
+  <main id="main" class="doc">
+    <div class="container">
+      <div class="doc__inner">
+        <h1 class="doc__title">Политика конфиденциальности</h1>
+
+        <div class="doc__banner">
+          Полная редакция документа ещё готовится. Ниже — краткая информация о том, какие данные
+          использует бот. Она не заменяет политику конфиденциальности.
+        </div>
+
+        <h2>Какие данные использует бот</h2>
+        <ul>
+          <li>Telegram ID пользователя — чтобы понимать, кому отправлять дайджест и показывать баланс.</li>
+          <li>Список выбранных публичных каналов — чтобы собирать персональную подборку.</li>
+          <li>Баланс, история пополнений и статус подписки — для работы оплаты и продления.</li>
+        </ul>
+
+        <h2>Оплата</h2>
+        <p>
+          Пополнение баланса проходит через платёжный сервис ЮKassa. Бот не получает данные вашей
+          банковской карты.
+        </p>
+
+        <h2>Связь</h2>
+        <p>
+          По вопросам обработки данных напишите через Telegram-бота{' '}
+          <a class="text-link" href={SITE.botUrl} target="_blank" rel="noopener">@{SITE.botUsername}</a>.
+        </p>
+        <p>
+          Контакт для официальных обращений, сведения об операторе данных и сроки хранения нужно
+          добавить в полную редакцию документа.
+        </p>
+
+        <a class="text-link doc__back" href={withBase('/')}>← Вернуться на главную</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
