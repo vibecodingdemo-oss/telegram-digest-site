@@ -33,8 +33,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          SITE_URL: https://vibecodingdemo-oss.github.io
-          BASE_PATH: /telegram-digest-site
+          SITE_URL: https://vyzhimkabot.site
+          BASE_PATH: /
           PUBLIC_YM_ID: ${{ vars.PUBLIC_YM_ID }}
 
       - name: Upload Pages artifact

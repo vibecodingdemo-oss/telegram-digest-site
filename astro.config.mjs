@@ -1,11 +1,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Адрес сайта на GitHub Pages: https://vibecodingdemo-oss.github.io/telegram-digest-site/
-// Для своего домена задайте при сборке:
-// SITE_URL=https://ваш-домен.рф BASE_PATH=/ npm run build
-const site = process.env.SITE_URL || 'https://vibecodingdemo-oss.github.io';
-const base = process.env.BASE_PATH || '/telegram-digest-site';
+// Основной домен сайта: https://vyzhimkabot.site/
+// Для превью в подпапке GitHub: SITE_URL=https://vibecodingdemo-oss.github.io BASE_PATH=/telegram-digest-site npm run build
+const site = process.env.SITE_URL || 'https://vyzhimkabot.site';
+const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({
   site,

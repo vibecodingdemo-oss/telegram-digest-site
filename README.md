@@ -2,7 +2,7 @@
 
 Одностраничный лендинг Telegram-сервиса персональных ежедневных дайджестов. Сделан на [Astro](https://astro.build/): без лишнего JavaScript, только разметка, стили, две картинки и небольшой скрипт аналитики.
 
-Сайт опубликован на GitHub Pages: https://vibecodingdemo-oss.github.io/telegram-digest-site/
+Сайт опубликован на GitHub Pages с собственным доменом: https://vyzhimkabot.site/
 
 ## Запуск у себя
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Сайт откроется на `http://localhost:4321/telegram-digest-site/`.
+Сайт откроется на `http://localhost:4321/`.
 
 Проверенная сборка:
 
@@ -31,18 +31,23 @@ npm run preview
 
 ### Домен и адрес
 
-По умолчанию сайт собирается для GitHub Pages:
+Основной домен — `vyzhimkabot.site`, он записан в `public/CNAME`. По умолчанию сайт собирается под корень сайта:
 
-- `SITE_URL=https://vibecodingdemo-oss.github.io`
-- `BASE_PATH=/telegram-digest-site`
-
-Для своего домена:
-
-```bash
-SITE_URL=https://ваш-домен.рф BASE_PATH=/ npm run build
-```
+- `SITE_URL=https://vyzhimkabot.site`
+- `BASE_PATH=/`
 
 Эти же значения передаются в workflow `.github/workflows/deploy.yml`.
+
+Домен привязан к GitHub Pages. DNS у регистратора:
+
+- `A` для `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+- `A` (или `CNAME`) для `www`: `vibecodingdemo-oss.github.io`
+
+Сборка для превью в подпапке GitHub Pages:
+
+```bash
+SITE_URL=https://vibecodingdemo-oss.github.io BASE_PATH=/telegram-digest-site npm run build
+```
 
 ### Метрика
 
@@ -72,7 +77,7 @@ PUBLIC_YM_ID=12345678
 
 ## Автопубликация
 
-Workflow `.github/workflows/deploy.yml` собирает сайт и выкладывает его на GitHub Pages при каждом push в `main`. В настройках репозитория источник Pages должен быть **GitHub Actions**.
+Workflow `.github/workflows/deploy.yml` собирает сайт и выкладывает его на GitHub Pages при каждом push в `main`. В настройках репозитория источник Pages должен быть **GitHub Actions**, а в поле Custom domain указан `vyzhimkabot.site`.
 
 ## Что нужно добавить руками
 
