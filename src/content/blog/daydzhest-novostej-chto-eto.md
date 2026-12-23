@@ -25,7 +25,8 @@ sources:
     url: 'https://vyzhimkabot.site/'
   - title: 'О проекте — сервис «Дайджест»'
     url: 'https://vyzhimkabot.site/about/'
-related: []
+related:
+  - dajdzhest-poslednih-novostej
 ---
 
 ## Что такое дайджест новостей простыми словами
