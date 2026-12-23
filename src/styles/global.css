@@ -1910,6 +1910,10 @@ p {
   line-height: 1.6;
 }
 
+.article__cta .cta-note {
+  color: var(--ink-soft);
+}
+
 .article__section {
   max-width: 760px;
   margin-top: 44px;
