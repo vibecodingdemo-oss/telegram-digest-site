@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { BOT_START_URL, SITE, withBase } from '../config';
+
+const title = 'О проекте — Telegram-бот с дайджестом каналов';
+const description =
+  'Что такое сервис «Дайджест»: персональный Telegram-бот с ежедневной выжимкой из выбранных публичных каналов. Условия, цена и связь.';
+
+const site = Astro.site ?? new URL('https://example.com');
+const homeUrl = new URL(withBase('/'), site).href;
+const aboutUrl = new URL(withBase('/about/'), site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: title,
+    description,
+    url: aboutUrl,
+    inLanguage: 'ru',
+    mainEntity: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: homeUrl,
+      logo: new URL(withBase('/icon-512.png'), site).href,
+      sameAs: [SITE.botUrl],
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'О проекте', item: aboutUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/about/" jsonLd={jsonLd}>
+  <Header />
+  <main id="main" class="doc">
+    <div class="container">
+      <div class="doc__inner">
+        <h1 class="doc__title">О проекте</h1>
+
+        <p>
+          «{SITE.name}» — Telegram-бот, который раз в день присылает персональную выжимку из
+          публичных Telegram-каналов, выбранных пользователем. Бот собирает доступные публикации за
+          сутки, сокращает их с помощью ИИ и присылает короткий дайджест в личный чат.
+        </p>
+
+        <h2>Что получает подписчик</h2>
+        <ul>
+          <li>Ежедневный дайджест в {SITE.scheduleTime} {SITE.scheduleTimezone}.</li>
+          <li>До {SITE.channelsPerUser} своих публичных каналов; общий лимит сервиса — {SITE.totalChannels} разных каналов.</li>
+          <li>Краткие пересказы публикаций и ссылки на оригиналы, когда они доступны.</li>
+        </ul>
+
+        <h2>Стоимость и отмена</h2>
+        <p>
+          Подписка стоит {SITE.priceRub} ₽ за {SITE.periodDays} дней. Пробного периода и бесплатного
+          тарифа нет. Баланс пополняется в боте через ЮKassa; подписка продлевается автоматически,
+          если на балансе достаточно денег. Отменить автопродление можно кнопкой «Отменить подписку»
+          или командой <code>/unsubscribe</code> — доступ сохранится до конца оплаченного периода.
+        </p>
+
+        <h2>Ограничения</h2>
+        <p>
+          Бот работает только с публичными каналами. Закрытые каналы, группы, чаты и личные аккаунты
+          добавить нельзя. Текст пересказов генерирует ИИ, поэтому важные факты и цифры лучше
+          сверять с первоисточником.
+        </p>
+
+        <h2>Документы и связь</h2>
+        <p>
+          Условия подписки описаны на странице{' '}
+          <a class="text-link" href={withBase('/terms/')}>«Условия подписки»</a>, обработка данных —
+          на странице{' '}
+          <a class="text-link" href={withBase('/privacy/')}>«Политика конфиденциальности»</a>.
+        </p>
+        <p>
+          Связаться с проектом можно через Telegram-бота{' '}
+          <a class="text-link" href={SITE.botUrl} target="_blank" rel="noopener">@{SITE.botUsername}</a>.
+        </p>
+        <p>Сервис не является официальным продуктом Telegram.</p>
+
+        <div class="plan__cta" style="margin-top: 32px;">
+          <a class="btn btn--wide" href={BOT_START_URL} data-bot-link data-placement="about" target="_blank" rel="noopener">
+            Открыть Telegram-бота
+          </a>
+        </div>
+
+        <a class="text-link doc__back" href={withBase('/')}>← Вернуться на главную</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

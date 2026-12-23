@@ -4,6 +4,8 @@ import { SITE, withBase } from '../config';
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://example.com');
   const home = new URL(withBase('/'), base).href;
+  const about = new URL(withBase('/about/'), base).href;
+  const privacy = new URL(withBase('/privacy/'), base).href;
   const terms = new URL(withBase('/terms/'), base).href;
   const bot = SITE.botUrl;
 
@@ -24,7 +26,9 @@ export const GET: APIRoute = ({ site }) => {
 ## Страницы
 
 - [Главная](${home}): что делает сервис, пример дайджеста, тарифы и ответы на вопросы.
+- [О проекте](${about}): что такое сервис, что получает подписчик, ограничения и связь.
 - [Условия подписки](${terms}): краткое описание оплаты, продления и отмены (полная редакция документа готовится).
+- [Политика конфиденциальности](${privacy}): краткое описание того, какие данные использует бот (полная редакция документа готовится).
 `;
 
   return new Response(body, {

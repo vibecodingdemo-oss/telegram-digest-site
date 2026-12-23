@@ -15,7 +15,8 @@ export default defineConfig({
     sitemap({
       // Юридические страницы пока в подготовке и закрыты от индексации.
       // Когда документы будут готовы — уберите noindex на страницах и этот фильтр.
-      filter: (page) => !page.includes('/privacy/') && !page.includes('/terms/'),
+      filter: (page) =>
+        !page.includes('/privacy/') && !page.includes('/terms/') && !page.includes('/404'),
     }),
   ],
   build: {
