@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE, botUrlWithUtm, withBase } from '../../config';
+import { formatDate, getPublishedPosts, postPath, readingTime } from '../../lib/blog';
+
+const title = 'Блог: как читать Telegram-каналы без лишнего шума';
+const description =
+  'Статьи о том, как экономить время на Telegram-каналах: дайджесты, выжимки новостей и выбор источников. Как устроен сервис «Дайджест».';
+
+const site = Astro.site ?? new URL('https://example.com');
+const blogUrl = new URL(withBase('/blog/'), site).href;
+const homeUrl = new URL(withBase('/'), site).href;
+
+const posts = await getPublishedPosts();
+const botUrl = botUrlWithUtm('blog', 'blog-index');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `Блог — ${SITE.name}`,
+    description,
+    url: blogUrl,
+    inLanguage: 'ru',
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: homeUrl,
+    },
+    blogPost: posts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.data.h1,
+      description: post.data.description,
+      url: new URL(withBase(postPath(post.id)), site).href,
+      datePublished: post.data.publishedAt.toISOString(),
+      dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Блог', item: blogUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/blog/" jsonLd={jsonLd}>
+  <Header />
+  <main id="main" class="blog">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href={withBase('/')}>Главная</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Блог</span>
+      </nav>
+
+      <header class="blog__head">
+        <p class="section-index">Блог</p>
+        <h1 class="blog__title">Статьи о дайджестах и чтении Telegram-каналов</h1>
+        <p class="blog__lead">
+          Разбираем, как получать главное из Telegram-каналов без бесконечного чтения, и
+          рассказываем, как устроен сервис «{SITE.name}».
+        </p>
+      </header>
+
+      {
+        posts.length > 0 ? (
+          <ul class="blog__list">
+            {posts.map((post) => (
+              <li class="blog-card">
+                <p class="blog-card__meta">
+                  <time datetime={post.data.publishedAt.toISOString()}>
+                    {formatDate(post.data.publishedAt)}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{readingTime(post.body)} мин чтения</span>
+                </p>
+                <h2 class="blog-card__title">
+                  <a href={withBase(postPath(post.id))}>{post.data.h1}</a>
+                </h2>
+                <p class="blog-card__desc">{post.data.description}</p>
+                <a class="blog-card__more" href={withBase(postPath(post.id))}>
+                  Читать статью <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="blog__empty">
+            <p>
+              <strong>Статей пока нет.</strong> Первая появится здесь — а пока можно посмотреть, как
+              работает сервис, на главной странице.
+            </p>
+            <a class="btn" href={withBase('/')}>
+              На главную
+            </a>
+          </div>
+        )
+      }
+
+      <aside class="article__cta" aria-label="Попробовать сервис">
+        <p class="article__cta-title">
+          Хотите получать главное из Telegram-каналов без бесконечного чтения?
+        </p>
+        <p class="article__cta-text">
+          «{SITE.name}» раз в день присылает краткую выжимку из выбранных вами публичных каналов.
+        </p>
+        <a
+          class="btn btn--lg"
+          href={botUrl}
+          data-bot-link
+          data-placement="blog-index"
+          target="_blank"
+          rel="noopener"
+        >
+          Открыть Telegram-бота
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </a>
+        <p class="cta-note">
+          {SITE.priceRub} ₽ за {SITE.periodDays} дней. Пробного периода и бесплатного тарифа нет.
+        </p>
+      </aside>
+
+      <a class="text-link doc__back" href={withBase('/')}>← Вернуться на главную</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

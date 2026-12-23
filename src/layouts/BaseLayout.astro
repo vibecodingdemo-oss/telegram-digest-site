@@ -14,6 +14,7 @@ interface Props {
   canonicalPath?: string;
   ogImage?: string;
   noindex?: boolean;
+  ogType?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -23,6 +24,7 @@ const {
   canonicalPath = '/',
   ogImage = withBase('/og-image.png'),
   noindex = false,
+  ogType = 'website',
   jsonLd = [],
 } = Astro.props;
 
@@ -44,7 +46,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />

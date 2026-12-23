@@ -31,3 +31,11 @@ export function withBase(path: string): string {
 }
 
 export const BOT_START_URL = `${SITE.botUrl}?start=site`;
+
+// Ссылка на бота с UTM-метками: utm_source=blog, utm_campaign=blog/<адрес-статьи>.
+export function botUrlWithUtm(source: string, campaign: string): string {
+  const url = new URL(BOT_START_URL);
+  url.searchParams.set('utm_source', source);
+  url.searchParams.set('utm_campaign', campaign);
+  return url.toString();
+}

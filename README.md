@@ -67,6 +67,18 @@ PUBLIC_YM_ID=12345678
 - `faq_open` — открыт вопрос FAQ;
 - `telegram_redirect` — любой переход в Telegram-бота (с меткой места: `hero`, `pricing`, `final`, `header`, `footer`).
 
+## Блог
+
+Блог — это папка `src/content/blog/`. Каждая статья — отдельный Markdown-файл, имя файла латиницей через дефис: `kak-chitat-telegram-kanaly.md` → адрес `/blog/kak-chitat-telegram-kanaly/`.
+
+- Шаблон статьи: `src/content/blog/_TEMPLATE.md`. Скопируйте его под новым именем, заполните поля и уберите `draft: true`. Пока стоит `draft: true`, сайт статью не публикует.
+- Что обязательно в шапке файла (frontmatter): `title` (до 60 символов), `h1`, `description` (до 160), `answer` (первый абзац — прямой ответ), `publishedAt`, `faq` (1–7 вопросов), `sources` (минимум один источник). Необязательно: `updatedAt`, `related`, `draft`.
+- `draft: true` — статья не публикуется, не попадает в список, sitemap и `llms.txt`. Перед публикацией поставьте `draft: false`.
+- Шаблон страницы статьи (`src/pages/blog/[slug].astro`) сам выводит: первый абзац-ответ, текст, кнопку в бота с UTM `utm_source=blog&utm_campaign=blog/<адрес-статьи>`, вопросы и ответы с разметкой FAQPage, источники, блок «Читать дальше» и разметку Article + BreadcrumbList.
+- Список статей — `src/pages/blog/index.astro`. Пока статей нет, он показывает заглушку «Статей пока нет».
+- Сборка сама проверяет поля: если `title` длиннее 60 символов или забыт `sources`, `npm run build` остановится и напишет, что исправить.
+- Новые статьи автоматически попадают в `sitemap-0.xml` и `llms.txt`.
+
 ## Что уже есть
 
 - SEO: title, description, один H1, canonical, Open Graph, Twitter Card, JSON-LD (Organization, WebSite, FAQPage), `robots.txt`, `sitemap-index.xml`, `llms.txt`.
