@@ -51,16 +51,17 @@ SITE_URL=https://vibecodingdemo-oss.github.io BASE_PATH=/telegram-digest-site np
 
 ### Метрика
 
-Создайте счётчик в Яндекс Метрике и положите его номер в `.env`:
+Счётчик Яндекс Метрики `115425741` подключён в общем шаблоне `src/layouts/BaseLayout.astro` по умолчанию. При необходимости номер можно переопределить в `.env`:
 
 ```bash
 PUBLIC_YM_ID=12345678
 ```
 
-При сборке на GitHub Pages добавьте `PUBLIC_YM_ID` в переменные репозитория (Settings → Secrets and variables → Actions → Variables).
+Если `PUBLIC_YM_ID` не задан или пуст, используется счётчик `115425741`.
 
 Цели, которые отправляет сайт:
 
+- `click_bot` — клик по любой ссылке или кнопке, ведущей в Telegram-бота (в параметрах передаётся `placement`);
 - `cta_hero_click` — клик по главной кнопке первого экрана;
 - `cta_final_click` — клик по финальной кнопке;
 - `pricing_view` — блок тарифов показан на экране;

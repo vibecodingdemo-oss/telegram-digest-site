@@ -16,8 +16,8 @@ export const SITE = {
   scheduleTimezone: 'по Москве',
 
   // Номер счётчика Яндекс Метрики. 0 — счётчик не подключается.
-  // Можно задать через переменную окружения PUBLIC_YM_ID.
-  metrikaId: Number(import.meta.env.PUBLIC_YM_ID ?? 0),
+  // По умолчанию используется счётчик 115425741; можно переопределить через PUBLIC_YM_ID.
+  metrikaId: Number(import.meta.env.PUBLIC_YM_ID || 115425741),
 } as const;
 
 export const BASE_URL = import.meta.env.BASE_URL.endsWith('/')
